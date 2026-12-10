@@ -482,8 +482,6 @@ jobs:
             echo
             echo "| Platform | Arch | Link |"
             echo "| --- | --- | --- |"
-            echo "| macOS (dmg) | arm64 | [AlgoView-${RELEASE_TAG}-macos-arm64.dmg](${base}/AlgoView-${RELEASE_TAG}-macos-arm64.dmg) |"
-            echo "| macOS (zip) | arm64 | [AlgoView-${RELEASE_TAG}-macos-arm64.zip](${base}/AlgoView-${RELEASE_TAG}-macos-arm64.zip) |"
             echo "| Windows (installer) | x64 | [AlgoView-${RELEASE_TAG}-windows-x64-setup.exe](${base}/AlgoView-${RELEASE_TAG}-windows-x64-setup.exe) |"
             echo "| Windows (installer) | arm64 | [AlgoView-${RELEASE_TAG}-windows-arm64-setup.exe](${base}/AlgoView-${RELEASE_TAG}-windows-arm64-setup.exe) |"
             echo "| Windows (portable) | x64 | [AlgoView-${RELEASE_TAG}-windows-x64.zip](${base}/AlgoView-${RELEASE_TAG}-windows-x64.zip) |"
