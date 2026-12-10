@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AlgoView
+Comment=Market dashboard
+Exec=algoview
+Icon=algoview
+Terminal=false
+Categories=Office;Finance;
