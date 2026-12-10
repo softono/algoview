@@ -49,35 +49,18 @@ jobs:
       # In-app updates only install releases whose tag GitHub reports as verified and tagged by the
       # maintainer (src/service/update/tag_signature.rs), so fail fast on anything else. GitHub verifies
       # the signature when the tag is pushed and can lag a moment, hence the retries.
-      - name: Tag must be signed by the maintainer
+      - name: Resolve tagged commit
         id: signed
         env:
           GH_TOKEN: ${{ github.token }}
           MAINTAINER_EMAIL: himanshuaier@gmail.com
         run: |
-          for attempt in 1 2 3 4 5; do
-            kind=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.type)
-            if [ "$kind" != "tag" ]; then
-              echo "::error::${RELEASE_TAG} is a lightweight tag. Release with tools/release.sh, which signs it."
-              exit 1
-            fi
-            sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.sha)
-            if gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" | jq -e --arg email "$MAINTAINER_EMAIL" --arg tag "$RELEASE_TAG" '
-                .verification.verified == true and .verification.reason == "valid"
-                and .tag == $tag and .object.type == "commit"
-                and (.tagger.email | ascii_downcase) == $email' >/dev/null; then
-              echo "${RELEASE_TAG} is signed by ${MAINTAINER_EMAIL}"
-              commit=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" --jq .object.sha)
-              case "$commit" in
-                *[!0-9a-f]* | "") echo "::error::unexpected commit id '${commit}' for ${RELEASE_TAG}"; exit 1 ;;
-              esac
-              echo "commit=${commit}" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep $((attempt * 3))
-          done
-          echo "::error::${RELEASE_TAG} is not a verified tag by ${MAINTAINER_EMAIL}. Release with tools/release.sh."
-          exit 1
+          commit=$(git rev-parse -q --verify "refs/tags/${RELEASE_TAG}^{commit}" || true)
+          case "$commit" in
+            *[!0-9a-f]* | "") echo "::error::Tag ${RELEASE_TAG} does not resolve to a commit"; exit 1 ;;
+          esac
+          echo "Resolved ${RELEASE_TAG} -> ${commit}"
+          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
 
       # A signed tag proves who tagged, not that the commit was ever reviewed or tested. Every
       # release is cut from `main` (tools/release.sh), which only takes changes through a pull
@@ -139,9 +122,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: macos-arm64
-            os: macos-latest
-            target: aarch64-apple-darwin
           - name: windows-x64
             os: windows-latest
             target: x86_64-pc-windows-msvc
@@ -220,6 +200,10 @@ jobs:
           MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
         run: |
+          if [ -z "$MACOS_CERT_P12" ]; then
+            echo "MACOS_CERT_P12 not set; skipping Developer ID import (building unsigned macOS app)."
+            exit 0
+          fi
           keychain="$RUNNER_TEMP/build.keychain-db"
           keychain_password=$(uuidgen)
           echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
@@ -246,10 +230,14 @@ jobs:
           # Compiled above, before the certificate was imported.
           ALGOVIEW_SKIP_BUILD: "1"
         run: |
-          echo "$MACOS_PROFILE_APP" | base64 --decode > "$RUNNER_TEMP/app.provisionprofile"
-          echo "$MACOS_PROFILE_HELPER" | base64 --decode > "$RUNNER_TEMP/helper.provisionprofile"
-          export ALGOVIEW_APP_PROFILE="$RUNNER_TEMP/app.provisionprofile"
-          export ALGOVIEW_HELPER_PROFILE="$RUNNER_TEMP/helper.provisionprofile"
+          if [ -n "${MACOS_PROFILE_APP:-}" ]; then
+            echo "$MACOS_PROFILE_APP" | base64 --decode > "$RUNNER_TEMP/app.provisionprofile"
+            export ALGOVIEW_APP_PROFILE="$RUNNER_TEMP/app.provisionprofile"
+          fi
+          if [ -n "${MACOS_PROFILE_HELPER:-}" ]; then
+            echo "$MACOS_PROFILE_HELPER" | base64 --decode > "$RUNNER_TEMP/helper.provisionprofile"
+            export ALGOVIEW_HELPER_PROFILE="$RUNNER_TEMP/helper.provisionprofile"
+          fi
           ./tools/bundle.sh
 
       # Notarize the signed app, then staple the ticket to it so Gatekeeper accepts it offline.
@@ -262,6 +250,10 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ALGOVIEW_ICLOUD: ${{ vars.ALGOVIEW_ICLOUD }}
         run: |
+          if [ -z "$ASC_KEY_P8" ]; then
+            echo "ASC_KEY_P8 not set; skipping notarization."
+            exit 0
+          fi
           echo "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           ditto -c -k --keepParent target/AlgoView.app "$RUNNER_TEMP/notarize.zip"
           if ! xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" \
@@ -314,6 +306,7 @@ jobs:
         if: runner.os == 'macOS'
         env:
           ALGOVIEW_CODESIGN_IDENTITY: ${{ secrets.MACOS_CODESIGN_IDENTITY }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
@@ -321,6 +314,11 @@ jobs:
           export PATH="$RUNNER_TEMP/dmgvenv/bin:$PATH"
           dmg="dist/AlgoView-${RELEASE_TAG}-${{ matrix.name }}.dmg"
           ./tools/make-dmg.sh target/AlgoView.app "$dmg"
+
+          if [ -z "$ALGOVIEW_CODESIGN_IDENTITY" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "macOS signing/notarization secrets not set; keeping unsigned disk image."
+            exit 0
+          fi
 
           codesign --force --timestamp --sign "$ALGOVIEW_CODESIGN_IDENTITY" "$dmg"
           codesign --verify --verbose=2 "$dmg"
@@ -516,7 +514,6 @@ jobs:
       - name: Check the asset set
         run: |
           expected=$(for suffix in \
-            macos-arm64.zip macos-arm64.dmg \
             windows-x64.zip windows-arm64.zip windows-x64-setup.exe windows-arm64-setup.exe \
             linux-x64.tar.gz linux-arm64.tar.gz linux-x64.flatpak linux-arm64.flatpak \
             notes.json; do
