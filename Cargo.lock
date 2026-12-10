@@ -142,7 +142,7 @@ checksum = "fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1"
 dependencies = [
  "cipher",
  "cpubits",
- "cpufeatures 0.3.1",
+ "cpufeatures",
  "zeroize",
 ]
 
@@ -158,6 +158,77 @@ dependencies = [
  "serde",
  "version_check",
  "zerocopy",
+]
+
+[[package]]
+name = "algoview"
+version = "0.6.0-rc.49"
+dependencies = [
+ "axum",
+ "block2 0.6.2",
+ "brotli-decompressor",
+ "degenview-brokers",
+ "degenview-chart-core",
+ "degenview-eframe",
+ "degenview-fundamentals",
+ "degenview-market",
+ "degenview-market-core",
+ "egui",
+ "egui_extras",
+ "ferrocat-po",
+ "flate2",
+ "getrandom 0.4.3",
+ "hmac 0.12.1",
+ "http",
+ "hyper",
+ "hyper-util",
+ "icu_calendar",
+ "icu_datetime",
+ "icu_list",
+ "icu_locale",
+ "icu_locale_core",
+ "icu_normalizer",
+ "icu_plurals",
+ "icu_time",
+ "image",
+ "jiff",
+ "libc",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "objc2-service-management",
+ "objc2-user-notifications 0.3.2",
+ "oo7",
+ "proc-macro2",
+ "rcgen",
+ "rfd",
+ "rmcp",
+ "rusqlite",
+ "rustls-webpki",
+ "ruzstd",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "similar",
+ "subtle",
+ "syn 3.0.10",
+ "sys-locale",
+ "tar",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "tower",
+ "ttf-parser",
+ "tungstenite",
+ "ureq",
+ "windows-sys 0.61.2",
+ "winit",
+ "winresource",
+ "writeable",
+ "x11rb 0.14.0",
+ "zip",
 ]
 
 [[package]]
@@ -843,7 +914,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
 dependencies = [
  "cfg-if",
- "cpufeatures 0.3.1",
+ "cpufeatures",
  "rand_core 0.10.1",
 ]
 
@@ -1010,15 +1081,6 @@ checksum = "15b85f9c39137c3a891689859392b1bd49812121d0d61c9caf00d46ed5ce06ae"
 
 [[package]]
 name = "cpufeatures"
-version = "0.2.17"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "cpufeatures"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566"
@@ -1126,77 +1188,6 @@ name = "data-url"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
-
-[[package]]
-name = "degenview"
-version = "0.6.0-rc.49"
-dependencies = [
- "axum",
- "block2 0.6.2",
- "brotli-decompressor",
- "degenview-brokers",
- "degenview-chart-core",
- "degenview-eframe",
- "degenview-fundamentals",
- "degenview-market",
- "degenview-market-core",
- "egui",
- "egui_extras",
- "ferrocat-po",
- "flate2",
- "getrandom 0.4.3",
- "hmac 0.12.1",
- "http",
- "hyper",
- "hyper-util",
- "icu_calendar",
- "icu_datetime",
- "icu_list",
- "icu_locale",
- "icu_locale_core",
- "icu_normalizer",
- "icu_plurals",
- "icu_time",
- "image",
- "jiff",
- "libc",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "objc2-service-management",
- "objc2-user-notifications 0.3.2",
- "oo7",
- "proc-macro2",
- "rcgen",
- "rfd",
- "rmcp",
- "rusqlite",
- "rustls-webpki",
- "ruzstd",
- "schemars",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "similar",
- "subtle",
- "syn 3.0.10",
- "sys-locale",
- "tar",
- "thiserror 2.0.21",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "tower",
- "ttf-parser",
- "tungstenite",
- "ureq",
- "windows-sys 0.61.2",
- "winit",
- "winresource",
- "writeable",
- "x11rb 0.14.0",
- "zip",
-]
 
 [[package]]
 name = "degenview-brokers"
@@ -3765,7 +3756,7 @@ dependencies = [
  "pbkdf2",
  "serde",
  "serde_bytes",
- "sha2 0.11.1",
+ "sha2",
  "subtle",
  "tokio",
  "zbus 6.3.0",
@@ -4493,7 +4484,7 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "sha2 0.11.1",
+ "sha2",
  "sse-stream",
  "thiserror 2.0.21",
  "tokio",
@@ -4928,19 +4919,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aacc4cc499359472b4abe1bf11d0b12e688af9a805fa5e3016f9a386dc2d0214"
 dependencies = [
  "cfg-if",
- "cpufeatures 0.3.1",
+ "cpufeatures",
  "digest 0.11.3",
-]
-
-[[package]]
-name = "sha2"
-version = "0.10.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.2.17",
- "digest 0.10.7",
 ]
 
 [[package]]
@@ -4950,7 +4930,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19"
 dependencies = [
  "cfg-if",
- "cpufeatures 0.3.1",
+ "cpufeatures",
  "digest 0.11.3",
 ]
 
